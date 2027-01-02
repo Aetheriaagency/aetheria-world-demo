@@ -44,9 +44,11 @@ else{
   const {n:N,foco}=window.PASEO,M=[],cap=$$('.cap',P),pun=$$('.ruta button',P),IN=.60;
   const tex=im=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   const trae=u=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=u});
-  const pide=i=>{if(i<0||i>=N||M[i])return;const m=M[i]={};Promise.all([trae(`paseo/${i}.webp`),trae(`paseo/${i}-z.webp`)]).then(([c,z])=>{m.as=c.width/c.height;m.c=tex(c);m.z=tex(z);m.ok=1},()=>{M[i]=null})};
+  const pide=i=>{if(i<0||i>=N||M[i])return;const m=M[i]={};Promise.all([trae(`paseo/${i}.webp`),trae(`paseo/${i}-z.webp`)]).then(([c,z])=>{m.as=c.width/c.height;m.c=tex(c);m.z=tex(z);m.ok=1},()=>{setTimeout(()=>{M[i]=null;if(Math.abs(i-s)<2.5)pide(i)},1500)})};
+  // el resto se va guardando de una en una, en orden, para que ya esté cuando llegues
+  const guarda=async()=>{for(let i=1;i<N;i++){while(M.some(m=>m&&!m.ok))await new Promise(r=>setTimeout(r,250));try{await trae(`paseo/${i}-z.webp`);await trae(`paseo/${i}.webp`)}catch(_){ }}};
   // lejos de donde estás se sueltan, para no llenar la memoria del móvil
-  const cerca=i=>{[i,i+1,i+2,i-1].forEach(pide);M.forEach((m,j)=>{if(m&&m.ok&&Math.abs(j-i)>3){gl.deleteTexture(m.c);gl.deleteTexture(m.z);M[j]=null}})};
+  const cerca=i=>{[i,i+1,i+2].forEach(pide);if(i&&M[i]&&M[i].ok)pide(i-1);M.forEach((m,j)=>{if(m&&m.ok&&Math.abs(j-i)>3){gl.deleteTexture(m.c);gl.deleteTexture(m.z);M[j]=null}})};
   let an=0,al=0,cal=1,len=0,cta=0,antes=0,fijo=0;const talla=()=>{const d=Math.min(devicePixelRatio||1,innerWidth<700?1.6:1.25)*cal;an=C.clientWidth;al=C.clientHeight;C.width=Math.round(an*d);C.height=Math.round(al*d);gl.viewport(0,0,C.width,C.height)};
   addEventListener('resize',talla);talla();
   // títulos: letra a letra al entrar, fuera de golpe suave al salir
@@ -59,14 +61,14 @@ else{
   const L=A.createTimeline({autoplay:false,defaults:{ease:'linear'}});
   $$('.fig',P).forEach(f=>{const d=JSON.parse(f.dataset.v);L.add(f,{translateX:d.x.map(v=>v+'vw'),translateY:d.y.map(v=>v+'vh'),scale:d.s,rotate:d.r||[0,0],duration:d.d},d.t);L.add(f,{opacity:[0,1],duration:60},d.t);L.add(f,{opacity:[1,0],duration:60},d.t+d.d-60)});
   L.add({x:0},{x:1,duration:1},N*1000);
-  let rx=0,ry=0,sx=0,sy=0,s=0,ult=-1,cero=performance.now(),vivo=true,yo=0,ulT=0;
+  let rx=0,ry=0,sx=0,sy=0,s=0,ult=-1,cero=performance.now(),vivo=true,yo=0,ulT=0,cero2=0;
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){rx=e.clientX/innerWidth*2-1;ry=e.clientY/innerHeight*2-1}},{passive:true});
   const meta=()=>lim((scrollY-P.offsetTop)/(P.offsetHeight-innerHeight))*(N-1+.55);
   const img=(i,t,o)=>gl.uniform4f(o,M[i].as,lim(t),mez(foco[i][0],foco[i][1],lim(t)),1);
   const paso=ah=>{requestAnimationFrame(paso);if(!vivo)return;const T=(ah-cero)/1000;s+=(meta()-s)*(yo?.25:.13);const i=Math.min(N-1,Math.floor(s)),f=s-i;
     if(i!==ult){ult=i;cerca(i);pun.forEach((b,j)=>b.toggleAttribute('aria-current',j===i))}
     L.seek(s*1000);pinta(f<.50||i===N-1?i:(f>.93?i+1:-1));
-    const m=M[i],n=M[i+1];if(!m||!m.ok)return;
+    const m=M[i],n=M[i+1];P.classList.toggle('carga',!m||!m.ok);if(!m||!m.ok)return;if(!cero2){cero2=1;guarda()}
     sx+=((rx||Math.sin(T*.5)*.55)-sx)*.05;sy+=((ry||Math.cos(T*.37)*.4)-sy)*.05;
     const abre=i<N-1&&n&&n.ok?lim((f-IN)/(1-IN)):0,dia=Math.hypot(an/al,1)*.5+.25,u=abre*abre*(3-2*abre),ra=abre?.02+Math.pow(u,1.7)*dia:0;
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.c);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,m.z);
@@ -80,7 +82,7 @@ else{
   pun.forEach((b,i)=>b.onclick=()=>{para();scrollTo({top:sitio(i),behavior:'smooth'})});
   // pasear solo
   const B=$('.solo',P);let prev=0;const para=()=>{if(!yo)return;yo=0;B.setAttribute('aria-pressed','false');B.textContent=B.dataset.a};
-  const anda=ah=>{if(!yo)return;const d=Math.min(50,ah-prev);prev=ah;const f=s%1,v=f<.45?.13:.30;yo+=d/1000*v*(P.offsetHeight-innerHeight)/(N-1+.55);if(yo>=P.offsetTop+P.offsetHeight-innerHeight)return para();scrollTo(0,yo);requestAnimationFrame(anda)};
+  const anda=ah=>{if(!yo)return;const d=Math.min(50,ah-prev);prev=ah;const f=s%1,q=M[Math.floor(s)+1],v=s<N-1&&f>.5&&!(q&&q.ok)?0:f<.45?.13:.30;yo+=d/1000*v*(P.offsetHeight-innerHeight)/(N-1+.55);if(yo>=P.offsetTop+P.offsetHeight-innerHeight)return para();scrollTo({top:yo,behavior:'instant'});requestAnimationFrame(anda)};
   B.onclick=()=>{if(yo)return para();B.setAttribute('aria-pressed','true');B.textContent=B.dataset.b;yo=s>N-1?P.offsetTop+1:Math.max(scrollY,P.offsetTop+1);prev=performance.now();requestAnimationFrame(anda)};
   ['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,x=>{if(x.target!==B)para()},{passive:true}));
   C.addEventListener('webglcontextlost',()=>{vivo=false;P.classList.add('quieto')});
