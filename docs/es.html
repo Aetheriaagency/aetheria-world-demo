@@ -38,11 +38,11 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 20px;margin:16p
 footer{background:var(--hondo);padding:28px max(5vw,18px);color:var(--piedra);font-size:16px;display:flex;flex-wrap:wrap;gap:8px 28px}
 @media(min-width:700px){.mos{grid-template-columns:repeat(6,minmax(0,1fr))}.mos .a,.mos .b2{grid-column:span 3}.mos .a{grid-column:span 4}.mos .b2{grid-column:span 2}.mos .d{grid-column:span 3}.mos .c{grid-column:span 2}.mos .a img,.mos .b2 img{aspect-ratio:auto;height:clamp(250px,34vw,440px)}.raz{grid-template-columns:repeat(5,minmax(0,1fr))}.via{grid-template-columns:repeat(2,minmax(0,1fr))}.dos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){.via{grid-template-columns:repeat(4,minmax(0,1fr))}.cad{grid-template-columns:repeat(5,minmax(0,1fr));gap:0 22px}}
-@media(max-width:699px){nav a:not(:first-child):not(.idi){display:none}.mos figcaption{padding:60px 16px 14px}}
+@media(max-width:699px){nav a:not(:first-child):not(.idi):not(.art){display:none}.mos figcaption{padding:60px 16px 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="hero"><picture><source media="(max-width:700px)" srcset="img/nexo-m.webp"><img src="img/nexo.webp" alt="La plaza de Nexo al atardecer: una puerta enorme, círculos de luz que llevan a otros mundos y una ballena de luz sobre la gente" fetchpriority="high"></picture>
-<nav><a href="#"><img src="img/icono.png" alt="">Aetheria World</a><a href="#trailer">Tráiler</a><a href="#demo">La demo</a><a href="#estudio">Estudio</a><a class="idi" href="index.html" hreflang="en" lang="en">English</a></nav>
+<nav><a href="#"><img src="img/icono.png" alt="">Aetheria World</a><a href="#trailer">Tráiler</a><a href="#demo">La demo</a><a class="art" href="arte.html">Arte</a><a href="#estudio">Estudio</a><a class="idi" href="index.html" hreflang="en" lang="en">English</a></nav>
 <div class="tit"><h1>Aetheria World</h1><p>Muchos mundos unidos por una ciudad, y todos los juegos dentro.</p><div class="bot"><a href="#descargar">Jugar la demo gratis</a><a href="#trailer">Ver el tráiler</a></div></div></header>
 <main>
 <section class="cine" id="trailer"><video controls playsinline preload="none" poster="img/n3.webp" src="video/trailer-es.mp4" aria-label="Tráiler de Aetheria World"></video></section>
